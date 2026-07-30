@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ms_bij_1607 - AI Chat</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Markdown & Code Highlighting -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        
+        /* Markdown styling */
+        .prose pre { background: #0d1117; color: #fff; padding: 1rem; border-radius: 0.5rem; overflow-x: auto; }
+        .prose code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.9em; }
+        .prose p { margin-bottom: 0.75rem; line-height: 1.6; }
+        .prose ul, .prose ol { margin-left: 1.5rem; margin-bottom: 0.75rem; }
+        
+        /* Auto-resize textarea */
+        textarea { field-sizing: content; }
+    </style>
+</head>
+<body class="h-full bg-gray-50 text-gray-800 flex overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-gray-100 border-r border-gray-200 flex flex-col hidden md:flex">
+        <div class="p-4 border-b border-gray-200">
+            <button onclick="newChat()" class="w-full flex items-center justify-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-200 transition">
+                <i class="fa-solid fa-plus"></i> New Chat
+            </button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-2 space-y-1">
+            <div class="px-3 py-2 text-sm text-gray-500 font-semibold">Recent Chats</div>
+            <div id="history-list" class="space-y-1">
+                <a href="#" class="flex items-center gap-2 px-3 py-2 text-sm rounded-lg hover:bg-gray-200 truncate">
+                    <i class="fa-regular fa-message"></i> Welcome Chat
+                </a>
+            </div>
+        </div>
+        <div class="p-4 border-t border-gray-200 flex items-center gap-3">
+            <div class="w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center text-white font-bold">M</div>
+            <span class="text-sm font-medium">ms_bij_1607</span>
+        </div>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main class="flex-1 flex flex-col h-full">
+        <!-- Header -->
+        <header class="h-14 border-b border-gray-200 flex items-center px-4 justify-between bg-white">
+            <div class="flex items-center gap-2">
+                <button class="md:hidden p-2 hover:bg-gray-100 rounded-lg"><i class="fa-solid fa-bars"></i></button>
+                <h1 class="font-semibold text-lg">ms_bij_1607</h1>
+            </div>
+            <div class="flex items-center gap-2">
+                <select class="text-sm border border-gray-300 rounded-lg px-2 py-1 bg-white">
+                    <option>ms_bij_1607 Pro</option>
+                    <option>ms_bij_1607 Basic</option>
+                </select>
+            </div>
+        </header>
+
+        <!-- Messages Container -->
+        <div id="chat-container" class="flex-1 overflow-y-auto p-4 md:p-8">
+            <div class="max-w-3xl mx-auto space-y-8" id="messages">
+                
+                <!-- Welcome Screen -->
+                <div id="welcome-screen" class="flex flex-col items-center justify-center h-full text-center py-20">
+                    <div class="w-16 h-16 bg-gradient-to-tr from-purple-500 to-pink-600 rounded-2xl flex items-center justify-center mb-6 shadow-lg">
+                        <i class="fa-solid fa-sparkles text-3xl text-white"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold mb-2">Hello, I'm ms_bij_1607</h2>
+                    <p class="text-gray-500 max-w-md">How can I help you today? I can write code, analyze data, or help you brainstorm ideas.</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8 w-full max-w-2xl">
+                        <button onclick="usePrompt('Explain quantum computing in simple terms')" class="p-4 border border-gray-200 rounded-xl hover:bg-gray-50 text-left transition">
+                            <i class="fa-solid fa-lightbulb text-yellow-500 mb-2"></i>
+                            <p class="text-sm font-medium">Explain a complex topic</p>
+                            <p class="text-xs text-gray-500 mt-1">like quantum computing in simple terms</p>
+                        </button>
+                        <button onclick="usePrompt('Write a Python script to scrape a website')" class="p-4 border border-gray-200 rounded-xl hover:bg-gray-50 text-left transition">
+                            <i class="fa-solid fa-code text-purple-500 mb-2"></i>
+                            <p class="text-sm font-medium">Write a script</p>
+                            <p class="text-xs text-gray-500 mt-1">to scrape a website in Python</p>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Input Area -->
+        <footer class="p-4 bg-white border-t border-gray-200">
+            <div class="max-w-3xl mx-auto">
+                <div class="relative flex items-end border border-gray-300 rounded-2xl shadow-sm bg-white focus-within:ring-2 focus-within:ring-purple-500 focus-within:border-transparent">
+                    <button class="p-3 text-gray-400 hover:text-gray-600">
+                        <i class="fa-solid fa-paperclip"></i>
+                    </button>
+                    <textarea 
+                        id="user-input" 
+                        rows="1" 
+                        placeholder="Message ms_bij_1607..." 
+                        class="flex-1 py-3 px-2 bg-transparent resize-none focus:outline-none text-gray-800 max-h-48"
+                        onkeydown="handleKeyDown(event)"
+                    ></textarea>
+                    <button onclick="sendMessage()" id="send-btn" class="p-3 m-1 bg-purple-600 text-white rounded-xl hover:bg-purple-700 disabled:bg-gray-300 transition" disabled>
+                        <i class="fa-solid fa-arrow-up"></i>
+                    </button>
+                </div>
+                <p class="text-xs text-center text-gray-400 mt-2">ms_bij_1607 can make mistakes. Consider checking important information.</p>
+            </div>
+        </footer>
+    </main>
+
+    <script>
+        const API_ENDPOINT = 'http://localhost:8000/chat'; 
+        
+        let chatHistory = [];
+        const input = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const messagesContainer = document.getElementById('messages');
+        const welcomeScreen = document.getElementById('welcome-screen');
+
+        input.addEventListener('input', () => {
+            sendBtn.disabled = input.value.trim() === '';
+        });
+
+        function handleKeyDown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function usePrompt(text) {
+            input.value = text;
+            sendBtn.disabled = false;
+            sendMessage();
+        }
+
+        function newChat() {
+            chatHistory = [];
+            messagesContainer.innerHTML = '';
+            messagesContainer.appendChild(welcomeScreen);
+            welcomeScreen.style.display = 'flex';
+        }
+
+        function addMessage(role, content, isLoading = false) {
+            if (welcomeScreen.style.display !== 'none') {
+                welcomeScreen.style.display = 'none';
+            }
+
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `flex gap-4 ${role === 'user' ? 'justify-end' : 'justify-start'}`;
+            
+            const avatar = role === 'user' 
+                ? `<div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0">U</div>`
+                : `<div class="w-8 h-8 bg-gradient-to-tr from-purple-500 to-pink-600 rounded-full flex items-center justify-center text-white shrink-0"><i class="fa-solid fa-sparkles text-sm"></i></div>`;
+
+            const bubbleClass = role === 'user' 
+                ? 'bg-purple-600 text-white rounded-2xl rounded-br-sm px-4 py-2 max-w-[80%]' 
+                : 'bg-gray-100 text-gray-800 rounded-2xl rounded-bl-sm px-4 py-2 max-w-[80%] prose';
+
+            msgDiv.innerHTML = `
+                ${role === 'ai' ? avatar : ''}
+                <div class="${bubbleClass}">
+                    ${isLoading ? '<i class="fa-solid fa-spinner fa-spin"></i>' : (role === 'user' ? content.replace(/\n/g, '<br>') : '')}
+                </div>
+                ${role === 'user' ? avatar : ''}
+            `;
+            
+            messagesContainer.appendChild(msgDiv);
+            scrollToBottom();
+            return msgDiv.querySelector('.prose, .bg-purple-600');
+        }
+
+        function updateMessage(element, content) {
+            element.innerHTML = marked.parse(content);
+            hljs.highlightAll();
+            scrollToBottom();
+        }
+
+        function scrollToBottom() {
+            const container = document.getElementById('chat-container');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const text = input.value.trim();
+            if (!text) return;
+
+            addMessage('user', text);
+            chatHistory.push({ role: 'user', content: text });
+            input.value = '';
+            sendBtn.disabled = true;
+
+            const aiBubble = addMessage('ai', '', true);
+
+            try {
+                const response = await fetch(API_ENDPOINT, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: text, history: chatHistory })
+                });
+                
+                const data = await response.json();
+                chatHistory.push({ role: 'assistant', content: data.reply });
+                updateMessage(aiBubble, data.reply);
+            } catch (error) {
+                updateMessage(aiBubble, "⚠️ **Error:** Could not connect to the backend. Make sure your Python server is running on port 8000.");
+            }
+        }
+    </script>
+</body>
+</html>
